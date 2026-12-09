@@ -10,13 +10,31 @@ import '../../data/models/book.dart';
 import '../../providers/book_provider.dart';
 
 class AddBookScreen extends StatefulWidget {
-  const AddBookScreen({super.key});
+  final Book? book;
+
+  const AddBookScreen({
+    super.key,
+    this.book,
+  });
 
   @override
   State<AddBookScreen> createState() => _AddBookScreenState();
 }
 
 class _AddBookScreenState extends State<AddBookScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.book != null) {
+      _titleController.text = widget.book!.title;
+      _authorController.text = widget.book!.author;
+      _pagesController.text = widget.book!.totalPages.toString();
+
+      _selectedStatus = widget.book!.status;
+      _imagePath = widget.book!.imagePath;
+    }
+  }
   final _formKey = GlobalKey<FormState>();
 
   final _titleController = TextEditingController();
@@ -49,34 +67,47 @@ class _AddBookScreenState extends State<AddBookScreen> {
   }
 
   Future<void> _saveBook() async {
-    // Validate form
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
     final totalPages = int.parse(_pagesController.text);
 
-    // Create Book object
-    final newBook = Book(
+    final currentPage = _selectedStatus == 'completed'
+        ? totalPages
+        : _selectedStatus == 'want_to_read'
+            ? 0
+            : (widget.book?.currentPage ?? 0).clamp(0, totalPages);
+
+    final updatedBook = Book(
+      id: widget.book?.id,
       title: _titleController.text.trim(),
       author: _authorController.text.trim(),
       imagePath: _imagePath,
       totalPages: totalPages,
-      currentPage: _selectedStatus == 'completed' ? totalPages : 0,
+      currentPage: currentPage,
       status: _selectedStatus,
     );
 
-    // Save book using Provider
-    await context.read<BookProvider>().addBook(newBook);
+    final provider = context.read<BookProvider>();
+
+    if (widget.book == null) {
+      await provider.addBook(updatedBook);
+    } else {
+      await provider.updateBook(updatedBook);
+    }
 
     if (!mounted) return;
 
-    // Return to previous screen
     Navigator.pop(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Book added successfully!'),
+      SnackBar(
+        content: Text(
+          widget.book == null
+              ? 'Book added successfully!'
+              : 'Book updated successfully!',
+        ),
       ),
     );
   }
@@ -87,7 +118,13 @@ class _AddBookScreenState extends State<AddBookScreen> {
       backgroundColor: AppColors.background,
 
       appBar: AppBar(
-        title: const Text('Add Book'),
+        toolbarHeight: 80,
+        titleSpacing: 4,
+        title: Text(
+          widget.book == null ? 'Add Book' : 'Edit Book',
+          style: const TextStyle(color: AppColors.white),
+        ),
+        
       ),
 
       
@@ -133,12 +170,18 @@ class _AddBookScreenState extends State<AddBookScreen> {
                       onPressed: _pickImage,
                       icon: const Icon(Icons.add_photo_alternate_outlined),
                       label: const Text('Choose Book Cover'),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(
+                          color: AppColors.secondary,
+                          width: 1.5,
+                       )
+                      )
                     ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
 
               // Book Title
               const Text(
@@ -146,7 +189,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: AppColors.primary,
                 ),
               ),
 
@@ -156,7 +199,6 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 controller: _titleController,
                 decoration: const InputDecoration(
                   hintText: 'Enter book title',
-                  prefixIcon: Icon(Icons.menu_book),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -166,7 +208,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 },
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // Author
               const Text(
@@ -174,7 +216,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: AppColors.primary,
                 ),
               ),
 
@@ -184,7 +226,6 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 controller: _authorController,
                 decoration: const InputDecoration(
                   hintText: 'Enter author name',
-                  prefixIcon: Icon(Icons.person_outline),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -194,7 +235,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 },
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // Total Pages
               const Text(
@@ -202,7 +243,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: AppColors.primary,
                 ),
               ),
 
@@ -213,7 +254,6 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
                   hintText: 'Enter total pages',
-                  prefixIcon: Icon(Icons.format_list_numbered),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -230,7 +270,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 },
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // Reading Status
               const Text(
@@ -238,7 +278,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: AppColors.primary,
                 ),
               ),
 
@@ -247,7 +287,6 @@ class _AddBookScreenState extends State<AddBookScreen> {
               DropdownButtonFormField<String>(
                 initialValue: _selectedStatus,
                 decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.bookmark_outline),
                   border: OutlineInputBorder(),
                 ),
                 items: const [
@@ -273,14 +312,15 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 },
               ),
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 32),
 
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: _saveBook,
-                  icon: const Icon(Icons.save_outlined),
-                  label: const Text('Save Book'),
+                  label: Text(
+                    widget.book == null ? 'Save Book' : 'Update Book',
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.white,

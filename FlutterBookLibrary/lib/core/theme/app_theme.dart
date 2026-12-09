@@ -21,8 +21,8 @@ class AppTheme {
 
       // AppBar Style
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.white,
         elevation: 0,
         centerTitle: false,
       ),

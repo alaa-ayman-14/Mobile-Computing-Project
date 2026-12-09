@@ -1,18 +1,19 @@
-
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../data/models/book.dart';
+
 import 'dart:io';
+
 import 'package:provider/provider.dart';
+
 import '../../providers/book_provider.dart';
+import '../add_book/add_book_screen.dart';
 
 class BookDetailsScreen extends StatelessWidget {
   final Book book;
 
-  const BookDetailsScreen({
-    super.key,
-    required this.book,
-  });
+  const BookDetailsScreen({super.key, required this.book});
 
   @override
   Widget build(BuildContext context) {
@@ -24,28 +25,57 @@ class BookDetailsScreen extends StatelessWidget {
     );
 
     final progress = currentBook.totalPages > 0
-      ? currentBook.currentPage / currentBook.totalPages
-      : 0.0;
+        ? currentBook.currentPage / currentBook.totalPages
+        : 0.0;
     return Scaffold(
       backgroundColor: AppColors.background,
 
       appBar: AppBar(
-        title: const Text('Book Details'),
+        toolbarHeight: 80,
+        titleSpacing: 4,
+        title: const Text(
+          'Book Details',
+          style: TextStyle(color: AppColors.white),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                color: AppColors.white,
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddBookScreen(book: currentBook),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.edit, size: 24,
+                color: AppColors.primary,),
+                tooltip: 'Edit Book',
+              ),
+            ),
+          ),
+        ],
       ),
 
-      
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-
             // Book Cover
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
-             child: currentBook.imagePath != null
-                ? Image.file(
+              child: currentBook.imagePath != null
+                  ? Image.file(
                       File(currentBook.imagePath!),
                       width: 170,
                       height: 230,
@@ -64,24 +94,21 @@ class BookDetailsScreen extends StatelessWidget {
               currentBook.title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 24,
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.primary,
               ),
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
 
             // Author
             Text(
               currentBook.author,
-              style: const TextStyle(
-                fontSize: 16,
-                color: AppColors.textSecondary,
-              ),
+              style: const TextStyle(fontSize: 16, color: AppColors.secondary),
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
             // Reading Progress
             Align(
@@ -91,7 +118,7 @@ class BookDetailsScreen extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -121,9 +148,7 @@ class BookDetailsScreen extends StatelessWidget {
 
                 Text(
                   '${currentBook.currentPage} / ${currentBook.totalPages} pages',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                  ),
+                  style: const TextStyle(color: AppColors.secondary),
                 ),
               ],
             ),
@@ -148,7 +173,7 @@ class BookDetailsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             SizedBox(
               width: double.infinity,
@@ -171,7 +196,6 @@ class BookDetailsScreen extends StatelessWidget {
           ],
         ),
       ),
-
     );
   }
 
@@ -179,91 +203,16 @@ class BookDetailsScreen extends StatelessWidget {
     BuildContext context,
     Book currentBook,
   ) async {
-    final controller = TextEditingController(
-      text: currentBook.currentPage.toString(),
-    );
-
     final newPage = await showModalBottomSheet<int>(
       context: context,
+      backgroundColor: AppColors.white,
       isScrollControlled: true,
       builder: (context) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 24,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Update Reading Progress',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              Text(
-                'Enter the page you have reached (out of ${currentBook.totalPages})',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              TextField(
-                controller: controller,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Current Page',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    final page = int.tryParse(controller.text);
-
-                    if (page == null ||
-                        page < 0 ||
-                        page > currentBook.totalPages) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Please enter a page between 0 and ${currentBook.totalPages}',
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-
-                    Navigator.pop(context, page);
-                  },
-                  child: const Text('Update'),
-                ),
-              ),
-            ],
-          ),
-        );
+        return _UpdateProgressSheet(currentBook: currentBook);
       },
     );
 
-    controller.dispose();
-
-    if (newPage != null) {
-      if (!context.mounted) return;
-
+    if (newPage != null && context.mounted) {
       await context.read<BookProvider>().updateReadingProgress(
         currentBook,
         newPage,
@@ -286,5 +235,117 @@ class BookDetailsScreen extends StatelessWidget {
       ),
     );
   }
+}
 
+class _UpdateProgressSheet extends StatefulWidget {
+  final Book currentBook;
+
+  const _UpdateProgressSheet({required this.currentBook});
+
+  @override
+  State<_UpdateProgressSheet> createState() => _UpdateProgressSheetState();
+}
+
+class _UpdateProgressSheetState extends State<_UpdateProgressSheet> {
+  late TextEditingController controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    controller = TextEditingController(
+      text: widget.currentBook.currentPage.toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 24,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Update Reading Progress',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              Text(
+                'Enter the page you have reached '
+                '(out of ${widget.currentBook.totalPages})',
+              ),
+
+              const SizedBox(height: 16),
+
+              TextField(
+                controller: controller,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Current Page',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () {
+                    final page = int.tryParse(controller.text);
+
+                    if (page == null ||
+                        page < 0 ||
+                        page > widget.currentBook.totalPages) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Please enter a page between 0 '
+                            'and ${widget.currentBook.totalPages}',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+
+                    Navigator.pop(context, page);
+                  },
+                  child: const Text('Update'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

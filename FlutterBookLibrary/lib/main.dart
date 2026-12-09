@@ -4,9 +4,26 @@ import 'package:provider/provider.dart';
 import 'providers/book_provider.dart';
 import 'providers/note_provider.dart';
 import 'screens/home/home_screen.dart';
+import 'package:flutter/services.dart';
 
 
 void main() {
+  //SystemChrome.setSystemUIOverlayStyle(
+  //const SystemUiOverlayStyle(
+ //   systemNavigationBarColor: Color(0xFF795548),
+ //   systemNavigationBarIconBrightness: Brightness.light,
+  //),
+//);
+ WidgetsFlutterBinding.ensureInitialized();
+
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      systemNavigationBarColor: Color(0xFF795548),
+      systemNavigationBarIconBrightness: Brightness.light,
+      systemNavigationBarDividerColor: Color(0xFF795548),
+      systemNavigationBarContrastEnforced: false,
+    ),
+  );
   runApp(
     MultiProvider(
       providers: [

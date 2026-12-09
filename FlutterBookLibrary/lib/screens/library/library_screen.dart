@@ -54,28 +54,42 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
 
-     appBar: AppBar(
-      title: const Text('My Library'),
-      actions: [
-        IconButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const AddBookScreen(),
+          appBar: AppBar(
+            toolbarHeight: 80,
+            titleSpacing: 4,
+            title: const Text('My Library',style: TextStyle(color: AppColors.white)),
+            actions: [
+            Padding(
+              padding: const EdgeInsets.only(right:16),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: AppColors.white,
+                  shape: BoxShape.circle,
+                  
+                ),
+                child: IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AddBookScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.add,
+                    size: 28,
+                    color: AppColors.primary,
+                  ),
+                  tooltip: 'Add Book',
+                ),
               ),
-            );
-          },
-          icon: const Icon(
-            Icons.add,
-            size: 28,
-            color: AppColors.primary,
-          ),
-          tooltip: 'Add Book',
-        ),
-        const SizedBox(width: 8),
-      ],
-    ),
+            ),
+         // const SizedBox(width: 8),
+        ],
+      ),
       body: Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -98,7 +112,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
           // Books List
           Expanded(
@@ -115,7 +129,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 16,
-                            color: AppColors.textSecondary,
+                            color: AppColors.secondary,
                           ),
                         ),
                       )
@@ -139,6 +153,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
+      showCheckmark: false,
       onSelected: (selected) {
         setState(() {
           _selectedFilter = label;
@@ -224,7 +239,7 @@ Widget _buildBookCard(Book book) {
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: AppColors.primary,
                     ),
                   ),
 
@@ -236,7 +251,7 @@ Widget _buildBookCard(Book book) {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 14,
-                      color: AppColors.textSecondary,
+                      color: AppColors.secondary,
                     ),
                   ),
 
@@ -256,7 +271,7 @@ Widget _buildBookCard(Book book) {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.primaryDark,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -264,11 +279,11 @@ Widget _buildBookCard(Book book) {
               ),
             ),
 
-            const Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-              color: AppColors.textSecondary,
-            ),
+            // const Icon(
+            //   Icons.arrow_forward_ios,
+            //   size: 16,
+            //   color: AppColors.textSecondary,
+            // ),
           ],
         ),
       ),
