@@ -4,60 +4,51 @@ import '../data/models/note.dart';
 import '../data/repositories/note_repository.dart';
 
 class NoteProvider extends ChangeNotifier {
-
   final NoteRepository _repository = NoteRepository();
 
   List<Note> _notes = [];
 
   bool _isLoading = false;
 
-  // Getters
   List<Note> get notes => _notes;
 
   bool get isLoading => _isLoading;
 
+  // Load all notes for a specific book
   Future<void> loadNotes(int bookId) async {
     _isLoading = true;
+    _notes = [];
     notifyListeners();
 
     try {
       _notes = await _repository.getNotesByBookId(bookId);
-    } catch (e) {
-      debugPrint('Error loading notes: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
+  // Add a new note or quote
   Future<void> addNote(Note note) async {
-    try {
-      await _repository.insertNote(note);
+    await _repository.insertNote(note);
 
-      await loadNotes(note.bookId);
-    } catch (e) {
-      debugPrint('Error adding note: $e');
-    }
+    await loadNotes(note.bookId);
   }
 
+  // Update an existing note or quote
   Future<void> updateNote(Note note) async {
-    try {
-      await _repository.updateNote(note);
+    await _repository.updateNote(note);
 
-      await loadNotes(note.bookId);
-    } catch (e) {
-      debugPrint('Error updating note: $e');
-    }
+    await loadNotes(note.bookId);
   }
 
-  Future<void> deleteNote(int noteId, int bookId) async {
-    try {
-      await _repository.deleteNote(noteId);
+  // Delete a note or quote
+  Future<void> deleteNote(
+      int noteId,
+      int bookId,
+      ) async {
+    await _repository.deleteNote(noteId);
 
-      await loadNotes(bookId);
-    } catch (e) {
-      debugPrint('Error deleting note: $e');
-    }
+    await loadNotes(bookId);
   }
-
 }
