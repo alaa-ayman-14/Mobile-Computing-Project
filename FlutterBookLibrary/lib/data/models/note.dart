@@ -1,10 +1,10 @@
-
 class Note {
   final int? id;
   final int bookId;
   final String content;
   final String type;
   final String createdAt;
+  final int? pageNumber;
 
   Note({
     this.id,
@@ -12,9 +12,9 @@ class Note {
     required this.content,
     required this.type,
     required this.createdAt,
+    this.pageNumber,
   });
 
-  // Convert Note object into a Map
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -22,10 +22,10 @@ class Note {
       'content': content,
       'type': type,
       'createdAt': createdAt,
+      'pageNumber': pageNumber,
     };
   }
 
-  // Convert a Map into a Note object
   factory Note.fromMap(Map<String, dynamic> map) {
     return Note(
       id: map['id'] as int?,
@@ -33,6 +33,7 @@ class Note {
       content: map['content'] as String,
       type: map['type'] as String,
       createdAt: map['createdAt'] as String,
+      pageNumber: map['pageNumber'] as int?,
     );
   }
 }
