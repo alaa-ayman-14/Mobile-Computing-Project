@@ -21,11 +21,16 @@ import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+import com.example.bookstore.ai.AiDialogHelper
+import com.example.bookstore.ai.ListingAgent
+import java.util.Locale
+
 class MyListingsActivity : AppCompatActivity() {
 
     private lateinit var rvMyListings: RecyclerView
     private lateinit var emptyListingsLayout: LinearLayout
     private lateinit var btnAddBook: MaterialButton
+    private lateinit var btnAiAddBook: MaterialButton
     private lateinit var listingsAdapter: MyListingsAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +46,7 @@ class MyListingsActivity : AppCompatActivity() {
         rvMyListings = findViewById(R.id.rvMyListings)
         emptyListingsLayout = findViewById(R.id.emptyListingsLayout)
         btnAddBook = findViewById(R.id.btnAddBook)
+        btnAiAddBook = findViewById(R.id.btnAiAddBook)
 
         setupRecyclerView()
         setupListeners()
@@ -78,6 +84,36 @@ class MyListingsActivity : AppCompatActivity() {
         btnAddBook.setOnClickListener {
             val intent = Intent(this, AddEditBookActivity::class.java)
             startActivity(intent)
+        }
+
+        btnAiAddBook.setOnClickListener {
+            val listingAgent = ListingAgent(this)
+            AiDialogHelper.showAiPromptDialog(
+                context = this,
+                coroutineScope = lifecycleScope,
+                title = "AI Add Book Assistant",
+                hint = "Describe your book (title, author, condition, price, category)...",
+                sampleText = "Example: I want to sell Harry Potter by J.K. Rowling in Good condition for 150 EGP under Fantasy category.",
+                onProcessPrompt = { prompt ->
+                    val result = listingAgent.extractListingDetails(prompt)
+                    result.map { extracted ->
+                        if (extracted.clarificationNeeded.isNotBlank()) {
+                            Toast.makeText(this, extracted.clarificationNeeded, Toast.LENGTH_LONG).show()
+                        }
+                        val intent = Intent(this, AddEditBookActivity::class.java).apply {
+                            if (extracted.title.isNotBlank()) putExtra(AddEditBookActivity.EXTRA_AI_TITLE, extracted.title)
+                            if (extracted.author.isNotBlank()) putExtra(AddEditBookActivity.EXTRA_AI_AUTHOR, extracted.author)
+                            if (extracted.priceEgp != null && extracted.priceEgp > 0) {
+                                putExtra(AddEditBookActivity.EXTRA_AI_PRICE, String.format(Locale.US, "%.2f", extracted.priceEgp))
+                            }
+                            if (extracted.category.isNotBlank()) putExtra(AddEditBookActivity.EXTRA_AI_CATEGORY, extracted.category)
+                            if (extracted.condition.isNotBlank()) putExtra(AddEditBookActivity.EXTRA_AI_CONDITION, extracted.condition)
+                            if (extracted.description.isNotBlank()) putExtra(AddEditBookActivity.EXTRA_AI_DESCRIPTION, extracted.description)
+                        }
+                        startActivity(intent)
+                    }
+                }
+            )
         }
     }
 

@@ -33,6 +33,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+import android.widget.Toast
+import com.example.bookstore.ai.AiDialogHelper
+import com.example.bookstore.ai.SearchAgent
+import com.google.android.material.button.MaterialButton
+
 class HomeActivity : AppCompatActivity() {
     private enum class SortOption(val label: String) {
         CATEGORY_SECTIONS("Category View"),
@@ -59,6 +64,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var categoryScroll: HorizontalScrollView
     private lateinit var categoryChipGroup: ChipGroup
     private lateinit var filterSortScroll: HorizontalScrollView
+    private lateinit var btnAiSearch: MaterialButton
     private lateinit var chipSortBy: Chip
     private lateinit var chipConditionFilter: Chip
     private lateinit var chipPriceFilter: Chip
@@ -98,6 +104,7 @@ class HomeActivity : AppCompatActivity() {
         categoryScroll = findViewById(R.id.categoryScroll)
         categoryChipGroup = findViewById(R.id.categoryChipGroup)
         filterSortScroll = findViewById(R.id.filterSortScroll)
+        btnAiSearch = findViewById(R.id.btnAiSearch)
         chipSortBy = findViewById(R.id.chipSortBy)
         chipConditionFilter = findViewById(R.id.chipConditionFilter)
         chipPriceFilter = findViewById(R.id.chipPriceFilter)
@@ -178,6 +185,63 @@ class HomeActivity : AppCompatActivity() {
         }
     }
     private fun setupFilterAndSortListeners() {
+        btnAiSearch.setOnClickListener {
+            val searchAgent = SearchAgent(this)
+            AiDialogHelper.showAiPromptDialog(
+                context = this,
+                coroutineScope = lifecycleScope,
+                title = "AI Book Search Assistant",
+                hint = "Describe the books you are looking for...",
+                sampleText = "Example: Show me novels under EGP 200 in Good condition or Find programming books.",
+                onProcessPrompt = { prompt ->
+                    val result = searchAgent.extractSearchFilters(prompt)
+                    result.map { extracted ->
+                        if (extracted.clarificationNeeded.isNotBlank()) {
+                            Toast.makeText(this, extracted.clarificationNeeded, Toast.LENGTH_LONG).show()
+                        }
+
+                        if (extracted.searchQuery.isNotBlank()) {
+                            searchBar.setText(extracted.searchQuery)
+                            submittedSearchQuery = extracted.searchQuery
+                        }
+
+                        if (extracted.category != "All") {
+                            selectedCategory = extracted.category
+                            selectCategoryChipByName(extracted.category)
+                        }
+
+                        if (extracted.condition != "All") {
+                            selectedCondition = extracted.condition
+                            chipConditionFilter.text = "Condition: ${selectedCondition} ▾"
+                        }
+
+                        val parsedPriceFilter = try {
+                            PriceFilter.valueOf(extracted.priceFilterKey)
+                        } catch (_: Exception) {
+                            PriceFilter.ALL
+                        }
+                        selectedPriceFilter = parsedPriceFilter
+                        chipPriceFilter.text = if (selectedPriceFilter == PriceFilter.ALL) {
+                            "Price: All ▾"
+                        } else {
+                            "${selectedPriceFilter.label} ▾"
+                        }
+
+                        val parsedSort = try {
+                            SortOption.valueOf(extracted.sortByKey)
+                        } catch (_: Exception) {
+                            SortOption.CATEGORY_SECTIONS
+                        }
+                        selectedSort = parsedSort
+                        chipSortBy.text = "Sort: ${selectedSort.label} ▾"
+
+                        updateResetChipVisibility()
+                        observeBooks()
+                    }
+                }
+            )
+        }
+
         chipSortBy.setOnClickListener {
             val options = SortOption.entries.toTypedArray()
             val labels = options.map { it.label }.toTypedArray()

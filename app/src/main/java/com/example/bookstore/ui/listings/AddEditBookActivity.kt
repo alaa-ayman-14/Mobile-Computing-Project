@@ -28,6 +28,12 @@ class AddEditBookActivity: AppCompatActivity() {
 
     companion object {
         const val EXTRA_BOOK_ID = "bookId"
+        const val EXTRA_AI_TITLE = "aiTitle"
+        const val EXTRA_AI_AUTHOR = "aiAuthor"
+        const val EXTRA_AI_PRICE = "aiPrice"
+        const val EXTRA_AI_CATEGORY = "aiCategory"
+        const val EXTRA_AI_CONDITION = "aiCondition"
+        const val EXTRA_AI_DESCRIPTION = "aiDescription"
     }
 
     private lateinit var tvScreenTitle: TextView
@@ -111,6 +117,8 @@ class AddEditBookActivity: AppCompatActivity() {
         editingBookId = intent.getLongExtra(EXTRA_BOOK_ID, -1L)
         if (editingBookId != -1L) {
             loadBookForEditing(editingBookId)
+        } else {
+            loadAiPreFilledData()
         }
     }
 
@@ -145,14 +153,14 @@ class AddEditBookActivity: AppCompatActivity() {
     private fun setupDropdownMenus() {
         val categoryAdapter = ArrayAdapter(
             this,
-            android.R.layout.simple_dropdown_item_1line,
+            R.layout.item_dropdown_single_line,
             categoriesList
         )
         actvBookCategory.setAdapter(categoryAdapter)
 
         val conditionAdapter = ArrayAdapter(
             this,
-            android.R.layout.simple_dropdown_item_1line,
+            R.layout.item_dropdown_single_line,
             conditionsList
         )
         actvBookCondition.setAdapter(conditionAdapter)
@@ -231,6 +239,36 @@ class AddEditBookActivity: AppCompatActivity() {
         val pad = (8 * resources.displayMetrics.density).toInt()
         ivBookCoverPreview.setPadding(pad, pad, pad, pad)
         ivBookCoverPreview.setImageResource(R.drawable.ic_book_placeholder)
+    }
+
+    private fun loadAiPreFilledData() {
+        if (intent.hasExtra(EXTRA_AI_TITLE)) {
+            etBookTitle.setText(intent.getStringExtra(EXTRA_AI_TITLE))
+        }
+        if (intent.hasExtra(EXTRA_AI_AUTHOR)) {
+            etBookAuthor.setText(intent.getStringExtra(EXTRA_AI_AUTHOR))
+        }
+        if (intent.hasExtra(EXTRA_AI_PRICE)) {
+            val priceStr = intent.getStringExtra(EXTRA_AI_PRICE)
+            if (!priceStr.isNullOrEmpty()) {
+                etBookPrice.setText(priceStr)
+            }
+        }
+        if (intent.hasExtra(EXTRA_AI_CATEGORY)) {
+            val cat = intent.getStringExtra(EXTRA_AI_CATEGORY)
+            if (!cat.isNullOrEmpty()) {
+                actvBookCategory.setText(cat, false)
+            }
+        }
+        if (intent.hasExtra(EXTRA_AI_CONDITION)) {
+            val cond = intent.getStringExtra(EXTRA_AI_CONDITION)
+            if (!cond.isNullOrEmpty()) {
+                actvBookCondition.setText(cond, false)
+            }
+        }
+        if (intent.hasExtra(EXTRA_AI_DESCRIPTION)) {
+            etBookDescription.setText(intent.getStringExtra(EXTRA_AI_DESCRIPTION))
+        }
     }
 
     private fun validateAndSaveBook() {
@@ -342,7 +380,7 @@ class AddEditBookActivity: AppCompatActivity() {
                 }
 
                 finish()
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 btnSaveBook.isEnabled = true
                 Toast.makeText(
                     this@AddEditBookActivity,
