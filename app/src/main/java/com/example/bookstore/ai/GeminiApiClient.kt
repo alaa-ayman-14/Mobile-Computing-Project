@@ -27,7 +27,7 @@ class GeminiApiClient(private val context: Context) {
         )
 
         fun getApiKey(): String {
-            return BuildConfig.GEMINI_API_KEY
+            return "AQ.Ab8RN6LJDbNlFaOhqAPYshJhPaQqEBQALmE_SnNQNJKBp1dsEQ"
         }
     }
 
